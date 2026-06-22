@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  comments     Comment[]
+}
+
+model Lead {
+  id          String       @id @default(cuid())
+  name        String
+  company     String      @default("")
+  email       String
+  phone       String
+  source      String
+  status      String      @default("new")
+  budget      Int         @default(0)
+  message     String      @default("")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  comments    Comment[]
+  activities  Activity[]
+  webhookLogs WebhookLog[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  leadId    String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  leadId    String
+  type      String
+  text      String
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+}
+
+model WebhookEndpoint {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  logs      WebhookLog[]
+}
+
+model WebhookLog {
+  id             String           @id @default(cuid())
+  webhookId      String
+  leadId         String
+  url            String
+  status         String
+  statusCode     Int?
+  response       String?
+  error          String?
+  createdAt      DateTime         @default(now())
+  webhookEndpoint WebhookEndpoint @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  lead           Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+model IncomingLog {
+  id        String   @id @default(cuid())
+  source    String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

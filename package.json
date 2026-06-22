@@ -1,0 +1,36 @@
+{
+  "name": "lowerflow-crm",
+  "version": "1.0.0",
+  "description": "Adaptive CRM for collecting and processing leads from landing pages and webhooks.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "check": "DATABASE_URL=${DATABASE_URL:-postgresql://lowerflow:lowerflow@localhost:5432/lowerflow?schema=public} prisma validate && node --check index.js && node --check src/auth.js && node --check src/db.js && node --check src/env.js && node --check src/server.js && node --check src/storage.js && node --check public/app.js && node --check prisma/seed.js && node --check tests/api-smoke.test.js",
+    "test": "node tests/api-smoke.test.js",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
+  },
+  "keywords": [
+    "crm",
+    "leads",
+    "pet-project",
+    "nodejs",
+    "vanilla-js"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@prisma/client": "^6.19.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.0"
+  }
+}
